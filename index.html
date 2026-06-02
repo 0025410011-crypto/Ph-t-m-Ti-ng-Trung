@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng dụng Chấm Điểm Phát Âm Tiếng Trung</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-record {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-record:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-record:active {
+            transform: translateY(0);
+        }
+
+        .btn-record.recording {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(245, 87, 108, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(245, 87, 108, 0);
+            }
+        }
+
+        .btn-score {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-score:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-score:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-clear:hover {
+            background: #d0d0d0;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status.info {
+            display: block;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+
+        .status.success {
+            display: block;
+            background: #e8f5e9;
+            color: #388e3c;
+            border-left: 4px solid #388e3c;
+        }
+
+        .status.error {
+            display: block;
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .results {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 20px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .score {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .score.excellent {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .score.good {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .score.fair {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .processing {
+            text-align: center;
+            color: #667eea;
+            display: none;
+        }
+
+        .processing.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #1565c0;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Chấm Điểm Phát Âm</h1>
+        <p class="subtitle">Tiếng Trung Giản Thể (中文 简体字)</p>
+
+        <div class="info-box">
+            💡 Đọc chuỗi tiếng Trung bạn muốn chấm điểm, sau đó nhấn "Chấm Điểm" để nhận kết quả.
+        </div>
+
+        <div class="form-group">
+            <label for="chinese-text">Chuỗi Tiếng Trung (Hanzi/Pinyin)</label>
+            <input type="text" id="chinese-text" placeholder="Ví dụ: 你好, 谢谢, 你好吗">
+        </div>
+
+        <div class="form-group">
+            <label for="pinyin">Phiên Âm (Pinyin)</label>
+            <input type="text" id="pinyin" placeholder="Ví dụ: ni hao, xie xie, ni hao ma">
+        </div>
+
+        <div class="form-group">
+            <label for="tone-info">Thông Tin Thanh Điệu</label>
+            <input type="text" id="tone-info" placeholder="Ví dụ: 2-1, 4-4-3, 3-3-3-5" readonly>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-record" id="recordBtn">🎤 Bắt Đầu Ghi Âm</button>
+            <button class="btn-score" id="scoreBtn" disabled>📊 Chấm Điểm</button>
+            <button class="btn-clear" id="clearBtn">🔄 Xóa</button>
+        </div>
+
+        <div class="status" id="status"></div>
+        <div class="processing" id="processing">
+            <div class="spinner"></div>
+            Đang phân tích...
+        </div>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        // ==================== Khởi tạo biến ====================
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let audioContext = null;
+        let isRecording = false;
+        const recordBtn = document.getElementById('recordBtn');
+        const scoreBtn = document.getElementById('scoreBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const chineseTextInput = document.getElementById('chinese-text');
+        const pinyinInput = document.getElementById('pinyin');
+        const toneInfoInput = document.getElementById('tone-info');
+        const statusDiv = document.getElementById('status');
+        const processingDiv = document.getElementById('processing');
+        const resultsDiv = document.getElementById('results');
+
+        // ==================== Xử lý ghi âm ====================
+        recordBtn.addEventListener('click', async function() {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = (event) => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        const audio = new Audio(audioUrl);
+                        audio.play();
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordBtn.textContent = '⏹️ Dừng Ghi Âm';
+                    recordBtn.classList.add('recording');
+                    showStatus('Đang ghi âm... Hãy đọc chuỗi tiếng Trung', 'info');
+                } catch (err) {
+                    showStatus('Lỗi: Không thể truy cập microphone', 'error');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.textContent = '🎤 Bắt Đầu Ghi Âm';
+                recordBtn.classList.remove('recording');
+                scoreBtn.disabled = false;
+                showStatus('Ghi âm thành công! Nhấn "Chấm Điểm" để phân tích', 'success');
+            }
+        });
+
+        // ==================== Xử lý chấm điểm ====================
+        scoreBtn.addEventListener('click', async function() {
+            const chineseText = chineseTextInput.value.trim();
+            const pinyin = pinyinInput.value.trim();
+
+            if (!chineseText || !pinyin) {
+                showStatus('Vui lòng nhập chuỗi tiếng Trung và phiên âm', 'error');
+                return;
+            }
+
+            if (audioChunks.length === 0) {
+                showStatus('Vui lòng ghi âm trước', 'error');
+                return;
+            }
+
+            processingDiv.classList.add('show');
+            showStatus('', '');
+
+            try {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const base64Audio = await blobToBase64(audioBlob);
+
+                // Sử dụng Web Speech API để nhận dạng giọng nói
+                const recognizedText = await recognizeSpeech(audioBlob);
+                
+                // Phân tích phát âm
+                const score = analyzePronunciation(recognizedText, pinyin, chineseText);
+
+                processingDiv.classList.remove('show');
+                displayResults(score, chineseText, pinyin, recognizedText);
+
+            } catch (error) {
+                processingDiv.classList.remove('show');
+                showStatus('Lỗi khi phân tích: ' + error.message, 'error');
+            }
+        });
+
+        // ==================== Xử lý xóa ====================
+        clearBtn.addEventListener('click', function() {
+            audioChunks = [];
+            chineseTextInput.value = '';
+            pinyinInput.value = '';
+            toneInfoInput.value = '';
+            resultsDiv.classList.remove('show');
+            recordBtn.textContent = '🎤 Bắt Đầu Ghi Âm';
+            recordBtn.classList.remove('recording');
+            scoreBtn.disabled = true;
+            isRecording = false;
+            showStatus('', '');
+        });
+
+        // ==================== Hàm tiện ích ====================
+        function showStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        function recognizeSpeech(audioBlob) {
+            return new Promise((resolve, reject) => {
+                const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                recognition.lang = 'zh-CN'; // Tiếng Trung Quốc
+                recognition.continuous = false;
+
+                recognition.onresult = (event) => {
+                    let transcript = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        transcript += event.results[i][0].transcript;
+                    }
+                    resolve(transcript);
+                };
+
+                recognition.onerror = (event) => {
+                    reject(new Error('Speech recognition error: ' + event.error));
+                };
+
+                // Phát âm thanh từ Blob
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const audio = new Audio(audioUrl);
+                audio.onended = () => {
+                    recognition.start();
+                };
+                audio.play();
+            });
+        }
+
+        function analyzePronunciation(recognized, targetPinyin, targetChinese) {
+            // Chuẩn hóa đầu vào
+            recognized = recognized.toLowerCase().replace(/\s+/g, ' ').trim();
+            targetPinyin = targetPinyin.toLowerCase().replace(/\s+/g, ' ').trim();
+
+            // Tách từng từ
+            const recognizedWords = recognized.split(' ');
+            const targetWords = targetPinyin.split(' ');
+
+            let matchedWords = 0;
+            let totalWords = targetWords.length;
+
+            for (let i = 0; i < Math.min(recognizedWords.length, targetWords.length); i++) {
+                if (calculateSimilarity(recognizedWords[i], targetWords[i]) > 0.6) {
+                    matchedWords++;
+                }
+            }
+
+            // Tính điểm
+            const accuracy = (matchedWords / totalWords) * 100;
+            const score = Math.round(accuracy);
+
+            // Xác định mức độ chấm điểm
+            let level = 'fair';
+            if (score >= 80) level = 'excellent';
+            else if (score >= 60) level = 'good';
+
+            return {
+                score: score,
+                accuracy: accuracy.toFixed(1),
+                level: level,
+                matchedWords: matchedWords,
+                totalWords: totalWords,
+                recognized: recognized,
+                target: targetPinyin
+            };
+        }
+
+        function calculateSimilarity(str1, str2) {
+            const longer = str1.length > str2.length ? str1 : str2;
+            const shorter = str1.length > str2.length ? str2 : str1;
+
+            if (longer.length === 0) return 1.0;
+
+            const editDistance = getEditDistance(longer, shorter);
+            return (longer.length - editDistance) / longer.length;
+        }
+
+        function getEditDistance(s1, s2) {
+            const costs = [];
+            for (let i = 0; i <= s1.length; i++) {
+                let lastValue = i;
+                for (let j = 0; j <= s2.length; j++) {
+                    if (i === 0) {
+                        costs[j] = j;
+                    } else if (j > 0) {
+                        let newValue = costs[j - 1];
+                        if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+                            newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                        }
+                        costs[j - 1] = lastValue;
+                        lastValue = newValue;
+                    }
+                }
+                if (i > 0) costs[s2.length] = lastValue;
+            }
+            return costs[s2.length];
+        }
+
+        function displayResults(scoreData, chinese, pinyin, recognized) {
+            let levelText = 'Bình Thường';
+            let levelClass = 'fair';
+
+            if (scoreData.level === 'excellent') {
+                levelText = 'Xuất Sắc 🌟';
+                levelClass = 'excellent';
+            } else if (scoreData.level === 'good') {
+                levelText = 'Tốt ✨';
+                levelClass = 'good';
+            }
+
+            let html = `
+                <div class="result-item">
+                    <div class="result-label">Chuỗi Tiếng Trung</div>
+                    <div class="result-value">${escapeHtml(chinese)}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Phiên Âm Mục Tiêu</div>
+                    <div class="result-value">${escapeHtml(pinyin)}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Nhận Dạng Được</div>
+                    <div class="result-value">${escapeHtml(recognized)}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Điểm Chính Xác</div>
+                    <div class="result-value">
+                        <span class="score ${levelClass}">${scoreData.score}/100</span>
+                    </div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Độ Chính Xác</div>
+                    <div class="result-value">${scoreData.accuracy}%</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Từ Khớp / Tổng Từ</div>
+                    <div class="result-value">${scoreData.matchedWords}/${scoreData.totalWords}</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Mức Độ Phát Âm</div>
+                    <div class="result-value">${levelText}</div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+            resultsDiv.classList.add('show');
+            showStatus('Chấm điểm thành công!', 'success');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== Tính năng bổ sung ====================
+        pinyinInput.addEventListener('change', function() {
+            const pinyin = this.value.trim();
+            if (pinyin) {
+                const tones = extractTones(pinyin);
+                toneInfoInput.value = tones.join('-');
+            }
+        });
+
+        function extractTones(pinyinStr) {
+            const toneMarks = {
+                'ā': 1, 'á': 2, 'ǎ': 3, 'à': 4,
+                'ē': 1, 'é': 2, 'ě': 3, 'è': 4,
+                'ī': 1, 'í': 2, 'ǐ': 3, 'ì': 4,
+                'ō': 1, 'ó': 2, 'ǒ': 3, 'ò': 4,
+                'ū': 1, 'ú': 2, 'ǔ': 3, 'ù': 4,
+                'ü': 1, 'ǖ': 1, 'ǘ': 2, 'ǚ': 3, 'ǜ': 4,
+                'ń': 2, 'ň': 3, 'ǹ': 4
+            };
+
+            const syllables = pinyinStr.split(/[\s-]+/);
+            const tones = [];
+
+            for (let syllable of syllables) {
+                let tone = 5; // Mặc định tone nhẹ
+                for (let char of syllable) {
+                    if (toneMarks[char]) {
+                        tone = toneMarks[char];
+                        break;
+                    }
+                }
+                tones.push(tone);
+            }
+
+            return tones;
+        }
+
+        // Kiểm tra hỗ trợ API
+        window.addEventListener('load', function() {
+            if (!navigator.mediaDevices) {
+                showStatus('Trình duyệt không hỗ trợ Web Audio API', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
